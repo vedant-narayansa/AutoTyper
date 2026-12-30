@@ -10,6 +10,7 @@ import time
 import json
 from typing_engine import TypingWorker
 from settings import SettingsManager, PRESETS
+from special_keys import INSERTABLE_COMMANDS
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -76,6 +77,11 @@ class MainWindow(QMainWindow):
                 "empty_text_warning": "Please enter some text to type.",
                 "max_label": "MAX",
                 "confirm_message_simple": "Click CONFIRM to start typing",
+                "special_key_label": "Insert special key:",
+                "repeat_label": "Repeat:",
+                "wait_seconds_label": "Seconds:",
+                "insert_button": "Insert",
+                "special_key_hint": "Special keys go in braces, e.g. {DOWN}, {DOWN 3}, {CTRL+A}, {WAIT 2}. Unrecognized {text} is typed as-is.",
             },
             "中文": {
                 "window_title": "自动打字器",
@@ -123,6 +129,11 @@ class MainWindow(QMainWindow):
                 "empty_text_warning": "请输入要自动输入的文本。",
                 "max_label": "最大值",
                 "confirm_message_simple": "点击确认开始输入",
+                "special_key_label": "插入特殊按键：",
+                "repeat_label": "重复：",
+                "wait_seconds_label": "秒数：",
+                "insert_button": "插入",
+                "special_key_hint": "特殊按键写在花括号中，例如 {DOWN}、{DOWN 3}、{CTRL+A}、{WAIT 2}。无法识别的 {文本} 将按原样输入。",
             },
             "Español": {
                 "window_title": "AutoEscribir",
@@ -170,6 +181,11 @@ class MainWindow(QMainWindow):
                 "empty_text_warning": "Ingrese texto para escribir.",
                 "max_label": "MÁX",
                 "confirm_message_simple": "Haga clic en CONFIRMAR para comenzar a escribir",
+                "special_key_label": "Insertar tecla especial:",
+                "repeat_label": "Repetir:",
+                "wait_seconds_label": "Segundos:",
+                "insert_button": "Insertar",
+                "special_key_hint": "Las teclas especiales van entre llaves, p. ej. {DOWN}, {DOWN 3}, {CTRL+A}, {WAIT 2}. Un {texto} no reconocido se escribe tal cual.",
             },
             "Português": {
                 "window_title": "AutoDigitação",
@@ -217,6 +233,11 @@ class MainWindow(QMainWindow):
                 "empty_text_warning": "Digite algum texto para iniciar.",
                 "max_label": "MÁX",
                 "confirm_message_simple": "Clique em CONFIRMAR para começar a digitar",
+                "special_key_label": "Inserir tecla especial:",
+                "repeat_label": "Repetir:",
+                "wait_seconds_label": "Segundos:",
+                "insert_button": "Inserir",
+                "special_key_hint": "Teclas especiais vão entre chaves, ex.: {DOWN}, {DOWN 3}, {CTRL+A}, {WAIT 2}. Um {texto} não reconhecido é digitado como está.",
             },
             "Русский": {
                 "window_title": "Автопечатание",
@@ -264,6 +285,11 @@ class MainWindow(QMainWindow):
                 "empty_text_warning": "Введите текст для автопечати.",
                 "max_label": "МАКС",
                 "confirm_message_simple": "Нажмите ПОДТВЕРДИТЬ, чтобы начать ввод",
+                "special_key_label": "Вставить спецклавишу:",
+                "repeat_label": "Повтор:",
+                "wait_seconds_label": "Секунды:",
+                "insert_button": "Вставить",
+                "special_key_hint": "Спецклавиши пишутся в фигурных скобках, например {DOWN}, {DOWN 3}, {CTRL+A}, {WAIT 2}. Нераспознанный {текст} вводится как есть.",
             },
             "Français": {
                 "window_title": "AutoSaisie",
@@ -311,6 +337,11 @@ class MainWindow(QMainWindow):
                 "empty_text_warning": "Entrez du texte à saisir.",
                 "max_label": "MAX",
                 "confirm_message_simple": "Cliquez sur CONFIRMER pour commencer à taper",
+                "special_key_label": "Insérer une touche spéciale :",
+                "repeat_label": "Répéter :",
+                "wait_seconds_label": "Secondes :",
+                "insert_button": "Insérer",
+                "special_key_hint": "Les touches spéciales s'écrivent entre accolades, ex. {DOWN}, {DOWN 3}, {CTRL+A}, {WAIT 2}. Un {texte} non reconnu est tapé tel quel.",
             },
             "العربية": {
                 "window_title": "AutoTyper",
@@ -358,6 +389,11 @@ class MainWindow(QMainWindow):
                 "empty_text_warning": "يرجى إدخال بعض النص للكتابة.",
                 "max_label": "الحد الأقصى",
                 "confirm_message_simple": "انقر فوق تأكيد لبدء الكتابة",
+                "special_key_label": "إدراج مفتاح خاص:",
+                "repeat_label": "تكرار:",
+                "wait_seconds_label": "ثوانٍ:",
+                "insert_button": "إدراج",
+                "special_key_hint": "تُكتب المفاتيح الخاصة بين أقواس معقوفة، مثل {DOWN} و{DOWN 3} و{CTRL+A} و{WAIT 2}. يُكتب أي {نص} غير معروف كما هو.",
             },
             "हिन्दी": {
                 "window_title": "ऑटो टाइपर",
@@ -405,6 +441,11 @@ class MainWindow(QMainWindow):
                 "empty_text_warning": "कृपया टाइप करने के लिए कुछ पाठ दर्ज करें।",
                 "max_label": "अधिकतम",
                 "confirm_message_simple": "टाइपिंग शुरू करने के लिए CONFIRM पर क्लिक करें",
+                "special_key_label": "विशेष कुंजी डालें:",
+                "repeat_label": "दोहराएँ:",
+                "wait_seconds_label": "सेकंड:",
+                "insert_button": "डालें",
+                "special_key_hint": "विशेष कुंजियाँ कोष्ठक में लिखें, जैसे {DOWN}, {DOWN 3}, {CTRL+A}, {WAIT 2}। अपरिचित {पाठ} जैसा है वैसा ही टाइप होगा।",
             },
             "Deutsch": {
                 "window_title": "AutoTyper",
@@ -452,6 +493,11 @@ class MainWindow(QMainWindow):
                 "empty_text_warning": "Bitte geben Sie Text zum Eingeben ein.",
                 "max_label": "MAX",
                 "confirm_message_simple": "Klicken Sie auf BESTÄTIGEN, um die Eingabe zu starten",
+                "special_key_label": "Sondertaste einfügen:",
+                "repeat_label": "Wiederholen:",
+                "wait_seconds_label": "Sekunden:",
+                "insert_button": "Einfügen",
+                "special_key_hint": "Sondertasten stehen in geschweiften Klammern, z. B. {DOWN}, {DOWN 3}, {CTRL+A}, {WAIT 2}. Nicht erkannter {Text} wird unverändert getippt.",
             },
             "Bahasa Indonesia": {
                 "window_title": "AutoTyper",
@@ -499,6 +545,11 @@ class MainWindow(QMainWindow):
                 "empty_text_warning": "Harap masukkan teks untuk diketik.",
                 "max_label": "MAX",
                 "confirm_message_simple": "Klik KONFIRMASI untuk mulai mengetik",
+                "special_key_label": "Sisipkan tombol khusus:",
+                "repeat_label": "Ulangi:",
+                "wait_seconds_label": "Detik:",
+                "insert_button": "Sisipkan",
+                "special_key_hint": "Tombol khusus ditulis dalam kurung kurawal, mis. {DOWN}, {DOWN 3}, {CTRL+A}, {WAIT 2}. {Teks} yang tidak dikenali diketik apa adanya.",
             },
         }
 
@@ -523,8 +574,36 @@ class MainWindow(QMainWindow):
         self.text_group = QGroupBox()
         text_layout = QVBoxLayout()
         self.text_edit = QTextEdit()
+        self.text_edit.setAcceptRichText(False)
+        self.text_edit.setAutoFormatting(QTextEdit.AutoFormattingFlag.AutoNone)
         self.text_edit.setMinimumHeight(324)
         text_layout.addWidget(self.text_edit)
+
+        # Special key picker: inserts a {COMMAND} token at the cursor
+        special_layout = QHBoxLayout()
+        self.special_key_label = QLabel()
+        self.special_key_combo = QComboBox()
+        for command in INSERTABLE_COMMANDS:
+            self.special_key_combo.addItem(f"{{{command}}}", command)
+        self.special_repeat_label = QLabel()
+        self.special_repeat_spin = QSpinBox()
+        self.special_repeat_spin.setRange(1, 99)
+        self.special_repeat_spin.setValue(1)
+        self.insert_special_button = QPushButton()
+        self.insert_special_button.clicked.connect(self.insert_special_key)
+        self.special_key_combo.currentIndexChanged.connect(self.update_special_repeat_label)
+        special_layout.addWidget(self.special_key_label)
+        special_layout.addWidget(self.special_key_combo)
+        special_layout.addWidget(self.special_repeat_label)
+        special_layout.addWidget(self.special_repeat_spin)
+        special_layout.addWidget(self.insert_special_button)
+        special_layout.addStretch()
+        text_layout.addLayout(special_layout)
+        self.special_key_hint = QLabel()
+        self.special_key_hint.setWordWrap(True)
+        self.special_key_hint.setProperty("maxHint", True)
+        text_layout.addWidget(self.special_key_hint)
+
         self.text_group.setLayout(text_layout)
         main_layout.addWidget(self.text_group)
 
@@ -856,12 +935,34 @@ class MainWindow(QMainWindow):
     def update_random_delay_visibility(self, checked):
         self.random_delay_widget.setVisible(checked)
 
+    def update_special_repeat_label(self):
+        # The number means seconds for {WAIT n} and a repeat count for everything else
+        t = self.translations[self.current_language]
+        if self.special_key_combo.currentData() == "WAIT":
+            self.special_repeat_label.setText(t["wait_seconds_label"])
+        else:
+            self.special_repeat_label.setText(t["repeat_label"])
+
+    def insert_special_key(self):
+        command = self.special_key_combo.currentData()
+        amount = self.special_repeat_spin.value()
+        if command == "WAIT" or amount > 1:
+            token = f"{{{command} {amount}}}"
+        else:
+            token = f"{{{command}}}"
+        self.text_edit.insertPlainText(token)
+        self.text_edit.setFocus()
+
     def retranslate_ui(self):
         t = self.translations[self.current_language]
         self.setWindowTitle(t["window_title"])
         self.title_label.setText(t["window_title"])
         self.text_group.setTitle(t["text_group_title"])
         self.text_edit.setPlaceholderText(t["text_placeholder"])
+        self.special_key_label.setText(t["special_key_label"])
+        self.update_special_repeat_label()
+        self.insert_special_button.setText(t["insert_button"])
+        self.special_key_hint.setText(t["special_key_hint"])
         self.settings_group.setTitle(t["settings_group_title"])
         self.wpm_label.setText(t["wpm_label"])
         self.random_delay_label.setText(t["random_delay_label"])
@@ -1041,6 +1142,9 @@ class MainWindow(QMainWindow):
         self.export_button.setEnabled(True)
         self.import_button.setEnabled(True)
         self.text_edit.setReadOnly(False)
+        self.special_key_combo.setEnabled(True)
+        self.special_repeat_spin.setEnabled(True)
+        self.insert_special_button.setEnabled(True)
         self.wpm_spin.setEnabled(True)
         self.random_spin.setEnabled(True)
         self.human_checkbox.setEnabled(True)
@@ -1060,6 +1164,9 @@ class MainWindow(QMainWindow):
         self.export_button.setEnabled(False)
         self.import_button.setEnabled(False)
         self.text_edit.setReadOnly(True)
+        self.special_key_combo.setEnabled(False)
+        self.special_repeat_spin.setEnabled(False)
+        self.insert_special_button.setEnabled(False)
         self.wpm_spin.setEnabled(False)
         self.random_spin.setEnabled(False)
         self.human_checkbox.setEnabled(False)
@@ -1071,18 +1178,7 @@ class MainWindow(QMainWindow):
         self.preset_combo.setEnabled(False)
         self.apply_preset_button.setEnabled(False)
 
-        # Show progress bar if enabled
-        if self.show_progress_checkbox.isChecked():
-            self.progress_bar.setVisible(True)
-            self.progress_bar.setMaximum(len(text))
-            self.progress_bar.setValue(0)
-
-        # Reset elapsed time and start time
-        self.elapsed_time = 0
-        self.start_time = time.time()
-        self.timer.start(1000)  # Update every second
-
-        # Create and start worker thread
+        # Create worker thread (parses special keys like {DOWN 3} into actions)
         self.worker = TypingWorker(
             text=text,
             wpm=self.wpm_spin.value(),
@@ -1093,6 +1189,18 @@ class MainWindow(QMainWindow):
             punctuation_pause_multiplier=self.punct_spin.value(),
             newline_pause_multiplier=self.newline_spin.value()
         )
+
+        # Show progress bar if enabled
+        if self.show_progress_checkbox.isChecked():
+            self.progress_bar.setVisible(True)
+            self.progress_bar.setMaximum(len(self.worker.actions))
+            self.progress_bar.setValue(0)
+
+        # Reset elapsed time and start time
+        self.elapsed_time = 0
+        self.start_time = time.time()
+        self.timer.start(1000)  # Update every second
+
         self.worker.progress.connect(self.update_progress)
         self.worker.status.connect(self.update_status)
         self.worker.finished.connect(self.typing_finished)

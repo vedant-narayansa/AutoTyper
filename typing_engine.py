@@ -2,6 +2,7 @@ from PySide6.QtCore import QThread, Signal
 import time
 import random
 from pynput.keyboard import Controller
+from special_keys import parse_special_keys
 
 class TypingWorker(QThread):
     progress = Signal(int)
@@ -13,6 +14,8 @@ class TypingWorker(QThread):
                  show_progress=True, punctuation_pause_multiplier=2.0, newline_pause_multiplier=3.0):
         super().__init__()
         self.text = text
+        # Characters plus special key commands like {DOWN 3}; progress counts these
+        self.actions = parse_special_keys(text)
         self.wpm = wpm
         self.random_delay_ms = random_delay_ms
         self.human_like = human_like
@@ -28,6 +31,49 @@ class TypingWorker(QThread):
     def _base_delay(wpm):
         """Calculate base delay per character from WPM."""
         return 60.0 / (wpm * 5) if wpm > 0 else 0
+
+    def _key_delay(self, base_delay, char=None):
+        """Calculate the delay after typing a character or pressing a special key."""
+        delay = base_delay
+
+        # Add human-like variation if enabled
+        if self.human_like and self.random_delay_ms > 0:
+            # Random variation: Gaussian distribution centered at 0 with sigma = random_delay_ms/3
+            # but clamp to [-random_delay_ms, random_delay_ms]
+            variation = random.gauss(0, self.random_delay_ms / 3)
+            variation = max(-self.random_delay_ms, min(variation, self.random_delay_ms))
+            delay += variation / 1000.0  # convert ms to seconds
+
+        # Add extra pause for punctuation and newlines
+        if self.human_like and char is not None:
+            if char in '.!?;:':
+                delay *= self.punctuation_pause_multiplier
+            elif char in '\n\r':
+                delay *= self.newline_pause_multiplier
+
+        # Ensure delay is non-negative
+        return max(0, delay)
+
+    def _sleep(self, seconds):
+        """Sleep in small chunks to be responsive to stop/pause."""
+        remaining = seconds
+        while remaining > 0 and self._is_running:
+            chunk = min(0.1, remaining)
+            time.sleep(chunk)
+            remaining -= chunk
+            # Check for pause during delay
+            while self._is_paused and self._is_running:
+                time.sleep(0.1)
+
+    def _press_keys(self, modifiers, key, count, base_delay):
+        """Press key count times while holding modifiers, pausing between presses."""
+        for n in range(count):
+            if n > 0:
+                self._sleep(self._key_delay(base_delay))
+            if not self._is_running:
+                return
+            with self.keyboard.pressed(*modifiers):
+                self.keyboard.tap(key)
 
     def run(self):
         try:
@@ -57,7 +103,7 @@ class TypingWorker(QThread):
 
             self.status.emit(('typing',))
 
-            for i, char in enumerate(self.text):
+            for i, action in enumerate(self.actions):
                 if not self._is_running:
                     self.status.emit(('stopped',))
                     return
@@ -66,48 +112,36 @@ class TypingWorker(QThread):
                 while self._is_paused and self._is_running:
                     time.sleep(0.1)
 
-                # Calculate delay for this character
-                delay = base_delay
+                kind = action[0]
+                if kind == 'wait':
+                    # {WAIT n}: pause for exactly n seconds without typing
+                    delay = action[1]
+                elif kind == 'keys':
+                    # Special key or combo, e.g. {DOWN 3} or {CTRL+A}
+                    _, modifiers, key, count = action
+                    try:
+                        self._press_keys(modifiers, key, count, base_delay)
+                    except Exception as e:
+                        self.error.emit(f"Error pressing key: {e}")
+                        return
+                    delay = self._key_delay(base_delay)
+                else:
+                    char = action[1]
+                    delay = self._key_delay(base_delay, char)
 
-                # Add human-like variation if enabled
-                if self.human_like and self.random_delay_ms > 0:
-                    # Random variation: Gaussian distribution centered at 0 with sigma = random_delay_ms/3
-                    # but clamp to [-random_delay_ms, random_delay_ms]
-                    variation = random.gauss(0, self.random_delay_ms / 3)
-                    variation = max(-self.random_delay_ms, min(variation, self.random_delay_ms))
-                    delay += variation / 1000.0  # convert ms to seconds
-
-                # Add extra pause for punctuation and newlines
-                if self.human_like:
-                    if char in '.!?;:':
-                        delay *= self.punctuation_pause_multiplier
-                    elif char in '\n\r':
-                        delay *= self.newline_pause_multiplier
-
-                # Ensure delay is non-negative
-                delay = max(0, delay)
-
-                # Type the character
-                try:
-                    self.keyboard.type(char)
-                except Exception as e:
-                    self.error.emit(f"Error typing character: {e}")
-                    return
+                    # Type the character
+                    try:
+                        self.keyboard.type(char)
+                    except Exception as e:
+                        self.error.emit(f"Error typing character: {e}")
+                        return
 
                 # Update progress if enabled
                 if self.show_progress:
                     self.progress.emit(i + 1)
 
                 # Wait for the calculated delay in small chunks to be responsive to stop/pause
-                remaining_delay = delay
-                while remaining_delay > 0 and self._is_running:
-                    # Sleep in small chunks
-                    chunk = min(0.1, remaining_delay)
-                    time.sleep(chunk)
-                    remaining_delay -= chunk
-                    # Check for pause during delay
-                    while self._is_paused and self._is_running:
-                        time.sleep(0.1)
+                self._sleep(delay)
 
             if self._is_running:
                 self.status.emit(('finished',))

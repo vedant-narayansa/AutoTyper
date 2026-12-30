@@ -7,6 +7,7 @@ A desktop app that types text into the currently focused window with configurabl
 - Adjustable typing speed (WPM)
 - Optional random per-character delay (human-like variation)
 - Optional punctuation and newline/paragraph pause multipliers
+- Special keys inside the text: arrow keys, Enter, Tab, key combos, and pauses (see below)
 - Optional startup delay before typing begins
 - Optional progress bar and elapsed-time display
 - Stop typing from the UI at any time
@@ -47,6 +48,23 @@ python main.py
 4. Optionally enable protected mode.
 5. Click Start Typing and place focus in the target app.
 6. Click Stop to cancel at any time.
+
+## Special Keys
+
+Put a command in braces anywhere in the text and AutoTyper presses that key at that point instead of typing it. Use the **Insert special key** picker under the text box to drop one in at the cursor, or type it yourself. Commands are case-insensitive.
+
+| Command | What it does |
+| --- | --- |
+| `{DOWN}` `{UP}` `{LEFT}` `{RIGHT}` | Arrow keys |
+| `{ENTER}` `{TAB}` `{SPACE}` `{BACKSPACE}` `{DELETE}` `{ESC}` | Common keys |
+| `{HOME}` `{END}` `{PGUP}` `{PGDN}` `{INSERT}` `{F1}`–`{F12}` | Navigation and function keys |
+| `{DOWN 3}` | Press a key 3 times (1–999) |
+| `{CTRL+A}` `{SHIFT+TAB}` `{CTRL+SHIFT+LEFT}` | Key combos (modifiers: `CTRL`, `SHIFT`, `ALT`, `WIN`) |
+| `{WAIT 2}` | Pause for 2 seconds (decimals allowed, max 600) |
+
+Example: `Name: Alex{TAB}Age: 30{DOWN 2}{HOME}Done`
+
+Anything in braces that isn't a recognized command, like `{name}` or code such as `{ return x; }`, is typed literally.
 
 ## Build Executable (PyInstaller)
 
