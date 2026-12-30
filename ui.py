@@ -615,7 +615,7 @@ class MainWindow(QMainWindow):
         wpm_layout = QHBoxLayout()
         self.wpm_label = QLabel()
         self.wpm_spin = QSpinBox()
-        self.wpm_spin.setRange(1, 200)
+        self.wpm_spin.setRange(1, 1000)
         self.wpm_spin.setValue(60)
         self.wpm_spin.setSingleStep(5)
         self.wpm_max_label = QLabel()

@@ -49,6 +49,8 @@ python main.py
 5. Click Start Typing and place focus in the target app.
 6. Click Stop to cancel at any time.
 
+WPM can be entered directly up to 1,000; actual typing speed depends on the system and timing settings.
+
 ## Special Keys
 
 Put a command in braces anywhere in the text and AutoTyper presses that key at that point instead of typing it. Use the **Insert special key** picker under the text box to drop one in at the cursor, or type it yourself. Commands are case-insensitive.
